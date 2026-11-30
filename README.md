@@ -1,0 +1,84 @@
+# 🎼 Musicothèque — bibliothèque de musique classique
+
+Application **locale** (tourne sur votre PC, sans internet) qui indexe tous vos
+fichiers MP3 et permet de naviguer dans votre musique classique :
+**compositeurs → œuvres → versions** (plusieurs interprétations de la même
+œuvre, ex. quatre versions des *Quatre Saisons* de Vivaldi), albums,
+recherche et lecteur audio intégré.
+
+## Installation (une seule fois)
+
+1. Installez [Python](https://www.python.org/downloads/) si nécessaire —
+   lors de l'installation, cochez **"Add Python to PATH"**.
+2. Double-cliquez sur **`start.bat`**.
+   La première fois, il télécharge automatiquement les composants requis
+   (quelques minutes), puis ouvre la musicothèque dans votre navigateur à
+   l'adresse `http://127.0.0.1:8765`.
+
+## Première utilisation
+
+1. Au premier lancement, la page d'accueil affiche le dossier musical attendu :
+   `E:/Musiques Classiques`. Modifiez-le si besoin et cliquez **Enregistrer** :
+   l'analyse démarre automatiquement (vous pouvez aussi la relancer à tout
+   moment avec le bouton **⟳ Analyser** en haut à droite).
+2. Le scan parcourt tout le dossier en profondeur et lit les **tags ID3** des
+   MP3 (titre, album, compositeur, chef d'orchestre, orchestre, n° de piste…).
+   Quand un tag manque, l'information est **déduite de l'arborescence de vos
+   dossiers** (ex. `E:/Musiques Classiques/Mozart/Requiem - Bernstein/…`).
+3. Les pochettes intégrées aux MP3 sont affichées dans les albums.
+
+## Navigation
+
+- **Compositeurs** (colonne de gauche) : chaque compositeur propose ses
+  **Œuvres**, ses **Albums** ou toutes ses pistes.
+- **Œuvres & versions** : chaque œuvre (ex. *Les Quatre Saisons*) regroupe
+  toutes ses **versions** — une version = un dossier d'album ; les versions
+  sont identifiées par le chef d'orchestre / l'orchestre / l'album.
+- **Albums** : chaque dossier = une version d'album, avec pochette.
+- **Recherche** (en haut) : cherche dans les titres, œuvres, compositeurs,
+  chefs d'orchestre, orchestres, albums et noms de fichiers.
+- **Lecteur** (barre en bas) : lecture, précédent/suivant, barre de
+  progression, volume. Cliquer sur ▶ dans une liste enchaîne toute la liste.
+
+## Ajouter vos CD plus tard
+
+Rippez vos CD en MP3 (avec les tags remplis : compositeur, album, chef
+d'orchestre…) dans le même dossier — par ex.
+`E:/Musiques Classiques/Mozart/Don Giovanni - Abbado/` — puis cliquez sur
+**⟳ Analyser** : seuls les nouveaux fichiers sont traités, l'analyse est
+rapide.
+
+## Où sont stockées les données ?
+
+- La base d'indexation et les pochettes extraites sont dans le dossier `data/`
+  du programme (rien n'est modifié dans vos fichiers musicaux, jamais).
+- Le dossier musical est mémorisé dans `data/config.json` (modifiable aussi
+  depuis la page d'accueil).
+
+## Configuration avancée (facultatif)
+
+- Changer le port : créer un raccourci vers `start.bat` ne convient pas ;
+  modifiez `PORT` dans `run.py` (par défaut `8765`).
+- Lancer sans le `.bat` (si vous connaissez Python) :
+
+  ```bash
+  python -m venv .venv
+  .venv\Scripts\activate
+  pip install -r requirements.txt
+  python run.py
+  ```
+
+## Structure du projet
+
+```
+start.bat            Lanceur Windows (double-clic)
+run.py               Démarre le serveur local et ouvre le navigateur
+requirements.txt     Composants Python nécessaires
+app/
+  main.py            Serveur web + API (recherche, streaming audio, pochettes)
+  scanner.py         Analyse du dossier musical, lecture des tags ID3,
+                     regroupement par œuvre / version
+  db.py              Base SQLite (index de la bibliothèque)
+  config.py          Configuration (dossier musical…)
+  static/            Interface (HTML/CSS/JS)
+```

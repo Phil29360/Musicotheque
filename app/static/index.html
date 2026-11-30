@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Musicothèque</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header id="topbar">
+  <div id="brand" title="Accueil">🎼 Musicothèque</div>
+  <input id="search" type="search" placeholder="Rechercher (œuvre, compositeur, chef, orchestre, album…)" autocomplete="off">
+  <button id="scan-btn" title="Analyser le dossier musical et mettre à jour la bibliothèque">⟳ Analyser</button>
+</header>
+
+<div id="layout">
+  <nav id="sidebar">
+    <ul id="main-nav">
+      <li data-view="home" class="active">Accueil</li>
+      <li data-view="albums">Albums</li>
+      <li data-view="works">Œuvres &amp; versions</li>
+    </ul>
+    <div class="side-title">Compositeurs</div>
+    <ul id="composer-list"></ul>
+  </nav>
+
+  <main id="content"></main>
+</div>
+
+<div id="player" class="hidden">
+  <img id="player-cover" alt="">
+  <div id="player-info">
+    <div id="player-title"></div>
+    <div id="player-sub"></div>
+  </div>
+  <div id="player-controls">
+    <div id="player-buttons">
+      <button id="btn-prev" title="Précédent">⏮</button>
+      <button id="btn-play" title="Lecture / Pause">▶</button>
+      <button id="btn-next" title="Suivant">⏭</button>
+    </div>
+    <div id="player-seek">
+      <span id="time-cur">0:00</span>
+      <input id="seek" type="range" value="0" min="0" max="1000" step="1">
+      <span id="time-end">0:00</span>
+    </div>
+  </div>
+  <div id="player-volume">
+    <span>🔊</span>
+    <input id="volume" type="range" min="0" max="100" value="90">
+  </div>
+</div>
+
+<audio id="audio"></audio>
+<div id="toast" class="hidden"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
