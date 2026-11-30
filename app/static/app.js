@@ -250,11 +250,26 @@ async function renderHome() {
 let dirCurrent = "";
 
 async function dirLoad(path) {
-  const data = path
-    ? await api(`/api/browse?path=${encodeURIComponent(path)}`)
-    : await api("/api/drives");
+  let data = null;
+  if (path) {
+    try {
+      data = await api(`/api/browse?path=${encodeURIComponent(path)}`);
+    } catch {}
+  }
+  if (!data) {
+    try {
+      data = await api("/api/drives");
+    } catch {}
+  }
+  if (!data) {
+    dirCurrent = "";
+    $("#dir-path").textContent = "";
+    $("#dir-list").innerHTML =
+      `<li class="dir-empty">Impossible de lire les dossiers. Fermez la fenêtre noire de l'application et relancez start.bat pour charger la nouvelle version.</li>`;
+    return;
+  }
   dirCurrent = data.path;
-  $("#dir-path").textContent = data.path || "Lecteurs disponibles";
+  $("#dir-path").textContent = data.path || "Lecteurs disponibles — cliquez sur un disque";
   const rows = [];
   if (data.parent) {
     rows.push(`<li data-path="${esc(data.parent)}">📁 ..</li>`);
