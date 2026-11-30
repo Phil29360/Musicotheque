@@ -214,26 +214,75 @@ async function renderHome() {
     <div class="config-box">
       <label>Dossier musical :</label>
       <input id="music-dir" value="${esc(cfg.music_dir)}">
+      <button class="primary" id="browse-dir">Parcourir…</button>
       <button class="primary" id="save-dir">Enregistrer</button>
-      ${cfg.music_dir_exists ? "" : `<div class="warn">⚠ Dossier introuvable sur ce disque.</div>`}
+      ${cfg.music_dir_exists ? "" : `<div class="warn">⚠ Dossier introuvable sur ce disque. Utilisez « Parcourir… » pour le sélectionner.</div>`}
     </div>
     <h1>Derniers ajouts <span class="dim">(${recent.length})</span></h1>
     <div id="recent">${trackTable(recent, true, true)}</div>`;
   bindTrackClicks($("#recent"));
   $("#save-dir").addEventListener("click", async () => {
+    const dir = $("#music-dir").value.trim().replace(/^["']+|["']+$/g, "");
     try {
-      await fetch("/api/config", {
+      const res = await fetch("/api/config", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ music_dir: $("#music-dir").value.trim() }),
+        body: JSON.stringify({ music_dir: dir }),
       });
-      showToast("Dossier enregistré. Lancez « Analyser » pour indexer la musique.");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast("⚠ " + (data.detail || "Dossier introuvable. Utilisez « Parcourir… »."));
+        return;
+      }
+      await renderHome();
+      showToast("Dossier enregistré. Analyse en cours…");
       startScan();
     } catch (err) {
       showToast("Erreur : " + err.message);
     }
   });
+  $("#browse-dir").addEventListener("click", () =>
+    openDirPicker($("#music-dir").value.trim()));
 }
+
+/* ---------- Sélecteur de dossiers ---------- */
+
+let dirCurrent = "";
+
+async function dirLoad(path) {
+  const data = path
+    ? await api(`/api/browse?path=${encodeURIComponent(path)}`)
+    : await api("/api/drives");
+  dirCurrent = data.path;
+  $("#dir-path").textContent = data.path || "Lecteurs disponibles";
+  const rows = [];
+  if (data.parent) {
+    rows.push(`<li data-path="${esc(data.parent)}">📁 ..</li>`);
+  }
+  for (const d of data.dirs) {
+    rows.push(`<li data-path="${esc(d.path)}">📁 ${esc(d.name)}</li>`);
+  }
+  $("#dir-list").innerHTML =
+    rows.join("") || `<li class="dir-empty">Aucun sous-dossier</li>`;
+  document.querySelectorAll("#dir-list li[data-path]").forEach((li) => {
+    li.addEventListener("click", () => dirLoad(li.dataset.path));
+  });
+}
+
+async function openDirPicker(start = "") {
+  $("#dir-modal").classList.remove("hidden");
+  await dirLoad(start);
+}
+
+$("#dir-cancel").addEventListener("click", () =>
+  $("#dir-modal").classList.add("hidden"));
+$("#dir-select").addEventListener("click", () => {
+  if (dirCurrent) $("#music-dir").value = dirCurrent;
+  $("#dir-modal").classList.add("hidden");
+});
+$("#dir-modal").addEventListener("click", (e) => {
+  if (e.target.id === "dir-modal") $("#dir-modal").classList.add("hidden");
+});
 
 async function renderAlbums() {
   const albums = await api("/api/albums");

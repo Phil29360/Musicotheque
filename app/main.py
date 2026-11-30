@@ -1,6 +1,8 @@
 """Serveur local de la musicotheque."""
 
+import os
 import re
+import string
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -50,10 +52,43 @@ def api_config():
     return {**cfg, "music_dir_exists": Path(cfg["music_dir"]).is_dir()}
 
 
+@app.get("/api/drives")
+def api_drives():
+    if os.name == "nt":
+        dirs = [
+            {"name": f"{d}:\\", "path": f"{d}:\\"}
+            for d in string.ascii_uppercase
+            if Path(f"{d}:\\").exists()
+        ]
+    else:
+        dirs = [
+            {"name": p.name or str(p), "path": str(p)}
+            for p in Path("/").iterdir() if p.is_dir()
+        ]
+    return {"path": "", "parent": "", "dirs": dirs}
+
+
+@app.get("/api/browse")
+def api_browse(path: str = ""):
+    p = Path(path)
+    if not path or not p.is_dir():
+        raise HTTPException(400, f"Dossier introuvable : {path}")
+    try:
+        dirs = [
+            {"name": e.name, "path": str(e)}
+            for e in sorted(p.iterdir(), key=lambda x: x.name.lower())
+            if e.is_dir()
+        ]
+    except PermissionError:
+        dirs = []
+    parent = str(p.parent) if p.parent != p else ""
+    return {"path": str(p), "parent": parent, "dirs": dirs}
+
+
 @app.post("/api/config")
 async def api_set_config(request: Request):
     body = dict(await request.json())
-    music_dir = (body.get("music_dir") or "").strip()
+    music_dir = (body.get("music_dir") or "").strip().strip('"').strip("'")
     if not music_dir:
         raise HTTPException(400, "music_dir requis")
     if not Path(music_dir).is_dir():

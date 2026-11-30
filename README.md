@@ -18,9 +18,11 @@ recherche et lecteur audio intégré.
 ## Première utilisation
 
 1. Au premier lancement, la page d'accueil affiche le dossier musical attendu :
-   `E:/Musiques Classiques`. Modifiez-le si besoin et cliquez **Enregistrer** :
-   l'analyse démarre automatiquement (vous pouvez aussi la relancer à tout
-   moment avec le bouton **⟳ Analyser** en haut à droite).
+   `E:/Musiques Classiques`. S'il est correct, cliquez **Enregistrer** : l'analyse
+   démarre automatiquement. Sinon, cliquez **Parcourir…** pour naviguer dans
+   vos disques et sélectionner le dossier exact (les deux écritures `E:/...`
+   et `E:\...` sont acceptées). Vous pouvez aussi relancer l'analyse à tout
+   moment avec le bouton **⟳ Analyser** en haut à droite.
 2. Le scan parcourt tout le dossier en profondeur et lit les **tags ID3** des
    MP3 (titre, album, compositeur, chef d'orchestre, orchestre, n° de piste…).
    Quand un tag manque, l'information est **déduite de l'arborescence de vos
