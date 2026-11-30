@@ -52,11 +52,6 @@ def _main() -> None:
     except Exception:
         pystray = None
 
-    if pystray is None:
-        import run
-        run.main()
-        return
-
     import uvicorn
 
     from app.config import ensure_dirs
@@ -65,10 +60,22 @@ def _main() -> None:
     ensure_dirs()
     init_db()
 
-    server = uvicorn.Server(
-        uvicorn.Config("app.main:app", host="127.0.0.1",
-                       port=port, log_level="warning")
-    )
+    # pythonw n'a ni sys.stdout ni sys.stderr : la configuration de logs
+    # par defaut d'uvicorn appelle sys.stdout.isatty() et plante. On la
+    # desactive donc integralement dans ce mode.
+    def make_config():
+        return uvicorn.Config(
+            "app.main:app", host="127.0.0.1", port=port,
+            log_config=None, access_log=False,
+        )
+
+    if pystray is None:
+        threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+        uvicorn.run("app.main:app", host="127.0.0.1", port=port,
+                    log_config=None, access_log=False)
+        return
+
+    server = uvicorn.Server(make_config())
     threading.Thread(target=server.run, daemon=True).start()
 
     def make_icon():
