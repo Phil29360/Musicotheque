@@ -51,6 +51,14 @@ recherche et lecteur audio intégré.
 - **Lecteur** (barre en bas) : lecture, précédent/suivant, barre de
   progression, volume. Cliquer sur ▶ dans une liste enchaîne toute la liste.
 
+## Raccourci sur le bureau
+
+Double-cliquez sur **`creer-raccourci-bureau.bat`** : un raccourci nommé
+**« Lancer Musicotheque »** (avec l'icône note de musique) est créé sur
+votre bureau. Double-cliquer sur ce raccourci démarre la musicothèque en
+arrière-plan et ouvre votre navigateur, sans aucune fenêtre. (À lancer
+après avoir utilisé `start.bat` au moins une fois.)
+
 ## Démarrage sans fenêtre noire
 
 À côté de `start.bat`, le fichier **`start-sans-fenetre.bat`** lance la
