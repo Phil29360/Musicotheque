@@ -2,6 +2,7 @@
 
 import os
 import re
+import sqlite3
 import string
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -208,6 +209,13 @@ def api_tracks(
     composer: str = "",
     album_folder: str = "",
     q: str = "",
+    conductor: str = "",
+    orchestra: str = "",
+    genre: str = "",
+    year: str = "",
+    favorite: int = -1,
+    sort: str = "",
+    order: str = "asc",
     limit: int = 500,
     offset: int = 0,
 ):
@@ -219,6 +227,20 @@ def api_tracks(
     if album_folder:
         clauses.append("album_folder = ?")
         params.append(album_folder)
+    if conductor:
+        clauses.append("conductor = ?")
+        params.append(conductor)
+    if orchestra:
+        clauses.append("orchestra = ?")
+        params.append(orchestra)
+    if genre:
+        clauses.append("genre = ?")
+        params.append(genre)
+    if year:
+        clauses.append("year = ?")
+        params.append(year)
+    if favorite == 1:
+        clauses.append("favorite = 1")
     if q:
         like = f"%{q}%"
         clauses.append(
@@ -227,12 +249,27 @@ def api_tracks(
         )
         params.extend([like] * 8)
     where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+
+    order_sql = (
+        " ORDER BY composer COLLATE NOCASE, album COLLATE NOCASE, "
+        "disc_no, track_no, title COLLATE NOCASE"
+    )
+    sort_cols = {
+        "title": "title COLLATE NOCASE",
+        "composer": "composer COLLATE NOCASE",
+        "album": "album COLLATE NOCASE",
+        "year": "year",
+        "duration": "duration",
+        "track": "track_no",
+    }
+    if sort in sort_cols:
+        direction = "DESC" if order == "desc" else "ASC"
+        order_sql = f" ORDER BY {sort_cols[sort]} {direction}, composer COLLATE NOCASE"
+
     params.extend([min(limit, 2000), offset])
     return fetch_all(
         f"""
-        SELECT * FROM tracks {where}
-        ORDER BY composer COLLATE NOCASE, album COLLATE NOCASE,
-                 disc_no, track_no, title COLLATE NOCASE
+        SELECT * FROM tracks {where}{order_sql}
         LIMIT ? OFFSET ?
         """,
         params,
@@ -245,6 +282,147 @@ def api_track(track_id: int):
     if not row:
         raise HTTPException(404, "Piste introuvable")
     return row
+
+
+@app.post("/api/track/{track_id}/favorite")
+def api_toggle_favorite(track_id: int):
+    conn = connect()
+    try:
+        row = conn.execute(
+            "SELECT favorite FROM tracks WHERE id = ?", (track_id,)
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, "Piste introuvable")
+        newval = 0 if row["favorite"] else 1
+        conn.execute("UPDATE tracks SET favorite = ? WHERE id = ?", (newval, track_id))
+        conn.commit()
+        return {"id": track_id, "favorite": newval}
+    finally:
+        conn.close()
+
+
+@app.get("/api/playlists")
+def api_playlists():
+    return fetch_all(
+        """
+        SELECT p.id, p.name, COUNT(pi.id) AS track_count,
+               SUM(t.duration) AS total_duration
+        FROM playlists p
+        LEFT JOIN playlist_items pi ON pi.playlist_id = p.id
+        LEFT JOIN tracks t ON t.id = pi.track_id
+        GROUP BY p.id
+        ORDER BY p.name COLLATE NOCASE
+        """
+    )
+
+
+@app.post("/api/playlists")
+async def api_create_playlist(request: Request):
+    body = dict(await request.json())
+    name = (body.get("name") or "").strip()
+    if not name:
+        raise HTTPException(400, "Nom de liste requis")
+    conn = connect()
+    try:
+        try:
+            cur = conn.execute("INSERT INTO playlists (name) VALUES (?)", (name,))
+            conn.commit()
+        except sqlite3.IntegrityError:
+            raise HTTPException(400, f"Une liste « {name} » existe déjà")
+        return {"id": cur.lastrowid, "name": name}
+    finally:
+        conn.close()
+
+
+@app.delete("/api/playlists/{playlist_id}")
+def api_delete_playlist(playlist_id: int):
+    conn = connect()
+    try:
+        cur = conn.execute("DELETE FROM playlists WHERE id = ?", (playlist_id,))
+        conn.commit()
+        if cur.rowcount == 0:
+            raise HTTPException(404, "Liste introuvable")
+        return {"deleted": playlist_id}
+    finally:
+        conn.close()
+
+
+@app.get("/api/playlists/{playlist_id}")
+def api_playlist_tracks(playlist_id: int):
+    pl = fetch_one("SELECT id, name FROM playlists WHERE id = ?", (playlist_id,))
+    if not pl:
+        raise HTTPException(404, "Liste introuvable")
+    return fetch_all(
+        """
+        SELECT t.* FROM playlist_items pi
+        JOIN tracks t ON t.id = pi.track_id
+        WHERE pi.playlist_id = ?
+        ORDER BY pi.position, pi.id
+        """,
+        (playlist_id,),
+    )
+
+
+@app.post("/api/playlists/{playlist_id}/items")
+async def api_playlist_add(playlist_id: int, request: Request):
+    body = dict(await request.json())
+    track_id = body.get("track_id")
+    if not track_id:
+        raise HTTPException(400, "track_id requis")
+    conn = connect()
+    try:
+        if not conn.execute(
+            "SELECT 1 FROM playlists WHERE id = ?", (playlist_id,)
+        ).fetchone():
+            raise HTTPException(404, "Liste introuvable")
+        if not conn.execute(
+            "SELECT 1 FROM tracks WHERE id = ?", (track_id,)
+        ).fetchone():
+            raise HTTPException(404, "Piste introuvable")
+        pos = conn.execute(
+            "SELECT COALESCE(MAX(position), 0) + 1 AS p FROM playlist_items "
+            "WHERE playlist_id = ?",
+            (playlist_id,),
+        ).fetchone()["p"]
+        conn.execute(
+            "INSERT OR IGNORE INTO playlist_items (playlist_id, track_id, position) "
+            "VALUES (?, ?, ?)",
+            (playlist_id, track_id, pos),
+        )
+        conn.commit()
+        return {"added": track_id, "playlist": playlist_id}
+    finally:
+        conn.close()
+
+
+@app.delete("/api/playlists/{playlist_id}/items/{track_id}")
+def api_playlist_remove(playlist_id: int, track_id: int):
+    conn = connect()
+    try:
+        conn.execute(
+            "DELETE FROM playlist_items WHERE playlist_id = ? AND track_id = ?",
+            (playlist_id, track_id),
+        )
+        conn.commit()
+        return {"removed": track_id}
+    finally:
+        conn.close()
+
+
+@app.get("/api/facets")
+def api_facets():
+    def facet(col):
+        return [r["value"] for r in fetch_all(
+            f"SELECT DISTINCT {col} AS value FROM tracks "
+            f"WHERE {col} != '' ORDER BY value COLLATE NOCASE"
+        )]
+
+    return {
+        "conductors": facet("conductor"),
+        "orchestras": facet("orchestra"),
+        "genres": facet("genre"),
+        "years": facet("year"),
+    }
 
 
 @app.get("/api/recent")

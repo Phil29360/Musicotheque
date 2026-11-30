@@ -20,7 +20,12 @@
       <li data-view="home" class="active">Accueil</li>
       <li data-view="albums">Albums</li>
       <li data-view="works">Œuvres &amp; versions</li>
+      <li data-view="favorites">Favoris</li>
+      <li data-view="filters">Explorer &amp; trier</li>
     </ul>
+    <div class="side-title">Mes listes</div>
+    <ul id="playlist-list"></ul>
+    <button id="new-playlist">＋ Nouvelle liste</button>
     <div class="side-title">Compositeurs</div>
     <ul id="composer-list"></ul>
   </nav>
@@ -53,6 +58,20 @@
 </div>
 
 <audio id="audio"></audio>
+
+<div id="pl-modal" class="hidden">
+  <div id="dir-box">
+    <div id="dir-title">Ajouter à une liste</div>
+    <ul id="pl-list"></ul>
+    <div class="pl-new">
+      <input id="pl-name" placeholder="Nouvelle liste…">
+      <button id="pl-create" class="primary">Créer</button>
+    </div>
+    <div id="dir-actions">
+      <button id="pl-cancel">Fermer</button>
+    </div>
+  </div>
+</div>
 
 <div id="dir-modal" class="hidden">
   <div id="dir-box">

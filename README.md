@@ -37,10 +37,32 @@ recherche et lecteur audio intégré.
   toutes ses **versions** — une version = un dossier d'album ; les versions
   sont identifiées par le chef d'orchestre / l'orchestre / l'album.
 - **Albums** : chaque dossier = une version d'album, avec pochette.
+- **Fiche d'œuvre** : cliquer sur une œuvre ouvre une page montrant toutes
+  ses versions côte à côte, chacune avec sa pochette et ses pistes.
+- **Favoris** : cliquez sur l'étoile ☆ d'une piste pour la marquer ; toutes
+  vos étoiles sont regroupées dans le menu **Favoris** (conservées même
+  après une nouvelle analyse).
+- **Mes listes** (colonne de gauche) : créez vos propres listes de lecture
+  (le bouton ＋ à côté de chaque piste permet de l'ajouter à une liste).
+- **Explorer & trier** : filtres par chef d'orchestre, orchestre, genre et
+  année, avec tri par titre, compositeur, album, année ou durée.
 - **Recherche** (en haut) : cherche dans les titres, œuvres, compositeurs,
   chefs d'orchestre, orchestres, albums et noms de fichiers.
 - **Lecteur** (barre en bas) : lecture, précédent/suivant, barre de
   progression, volume. Cliquer sur ▶ dans une liste enchaîne toute la liste.
+
+## Démarrage sans fenêtre noire
+
+À côté de `start.bat`, le fichier **`start-sans-fenetre.bat`** lance la
+musicothèque en arrière-plan : aucune fenêtre noire, seule une **icône de
+note de musique apparaît près de l'horloge** (zone de notification) :
+
+- clic (gauche) sur l'icône : ouvre la musicothèque dans le navigateur ;
+- clic droit sur l'icône : **Quitter** (arrête le serveur proprement).
+
+Les deux lancements utilisent la même bibliothèque ; utilisez l'un ou
+l'autre selon votre préférence. Note : le fichier `.bat` téléchargé peut
+être bloqué par Windows au premier lancement — voir la section ci-dessous.
 
 ## Ajouter vos CD plus tard
 
