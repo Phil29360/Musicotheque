@@ -50,6 +50,32 @@ d'orchestre…) dans le même dossier — par ex.
 **⟳ Analyser** : seuls les nouveaux fichiers sont traités, l'analyse est
 rapide.
 
+## Windows bloque le lancement de start.bat
+
+Si Windows affiche « Contrôle intelligent des applications a bloqué un
+fichier potentiellement dangereux » au lancement, c'est le blocage
+générique de Windows pour tout fichier `.bat` téléchargé d'Internet —
+ce n'est pas une détection de virus.
+
+**Solution (à faire une seule fois)** : débloquer le fichier.
+
+1. Clic droit sur le **ZIP téléchargé** (avant extraction) → **Propriétés**.
+2. En bas de l'onglet **Général**, cochez **Débloquer**, puis OK.
+3. Extrayez le ZIP normalement : les fichiers extraits ne sont plus bloqués.
+
+Si vous avez déjà extrait : clic droit sur `start.bat` → **Propriétés** →
+cochez **Débloquer** → OK. Si la case n'apparaît pas, ouvrez PowerShell
+(menu Démarrer, tapez « PowerShell ») et exécutez :
+
+```powershell
+Unblock-File "D:\Musicotheque\start.bat"
+```
+
+L'application n'a **jamais besoin** d'être lancée « en tant
+qu'administrateur » : elle lit uniquement vos fichiers musicaux sur `E:`
+et écrit dans son propre dossier `D:\Musicotheque`. Le lancement normal
+par double-clic suffit et n'affiche aucune demande de confirmation.
+
 ## Où sont stockées les données ?
 
 - La base d'indexation et les pochettes extraites sont dans le dossier `data/`
