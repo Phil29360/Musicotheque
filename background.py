@@ -2,14 +2,26 @@
 
 Lance le serveur sans fenetre noire et affiche une icone pres de
 l'horloge (menu : Ouvrir la musicotheque / Quitter).
-Si l'icone n'est pas disponible (pystray/Pillow absents), retombe sur
-le demarrage classique.
+Si l'icone n'est pas disponible, retombe sur le demarrage classique.
+Toute erreur de demarrage est ecrite dans data/erreur-demarrage.log.
 """
 
 import os
 import socket
 import threading
+import traceback
 import webbrowser
+
+
+def log_erreur() -> None:
+    try:
+        from app.config import DATA_DIR
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        (DATA_DIR / "erreur-demarrage.log").write_text(
+            traceback.format_exc(), encoding="utf-8"
+        )
+    except Exception:
+        pass
 
 
 def port_open(port: int) -> bool:
@@ -19,6 +31,14 @@ def port_open(port: int) -> bool:
 
 
 def main() -> None:
+    try:
+        _main()
+    except Exception:
+        log_erreur()
+        raise
+
+
+def _main() -> None:
     port = int(os.environ.get("PORT", "8765"))
     url = f"http://127.0.0.1:{port}"
 
@@ -29,7 +49,10 @@ def main() -> None:
     try:
         import pystray
         from PIL import Image, ImageDraw
-    except ImportError:
+    except Exception:
+        pystray = None
+
+    if pystray is None:
         import run
         run.main()
         return

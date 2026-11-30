@@ -60,6 +60,12 @@ note de musique apparaît près de l'horloge** (zone de notification) :
 - clic (gauche) sur l'icône : ouvre la musicothèque dans le navigateur ;
 - clic droit sur l'icône : **Quitter** (arrête le serveur proprement).
 
+Sous Windows 11, l'icône peut être rangée dans la petite zone masquée en
+forme de chevron à côté de l'horloge : cliquez sur ce chevron pour la
+voir, puis glissez-la vers la barre des tâches pour la garder visible.
+Si rien n'apparaît, le fichier `data\erreur-demarrage.log` contiendra la
+description de l'erreur rencontrée au démarrage.
+
 Les deux lancements utilisent la même bibliothèque ; utilisez l'un ou
 l'autre selon votre préférence. Note : le fichier `.bat` téléchargé peut
 être bloqué par Windows au premier lancement — voir la section ci-dessous.
